@@ -4,7 +4,8 @@
 
 CyberZBin City reads a website's access log and rebuilds the site as a city at night. Every page is a tower, every visitor is a light, and every attacker is a red drone. Press play and the attacks replay like a film. Below the city, you get a plain list of what to fix first.
 
-![CyberZBin City replaying attacks from the sample log](city.png)
+<img width="1200" height="800" alt="image" src="https://github.com/user-attachments/assets/4c4d2b95-37eb-49b3-9ffc-d1950da08fbf" />
+
 
 ## What it does
 

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CyberZBin City</title>
+<meta name="claude:search" content="A security tool that turns a website's server log or a Windows laptop snapshot into a neon cyberpunk city in the rain and replays the attacks on it like a film. Pages are towers, visitors are yellow lights and attackers are red drones. People load a file, watch the replay, click towers and read what to fix first. Also: web log analyzer, attack visualizer, access log viewer.">
+<meta name="description" content="Drop in your web server log and watch who attacked your website, replayed in a neon 3D city. Free and private, by CyberZBin.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* One neon night in both themes. Red = attack, cyan = refused, acid yellow = visitors and controls, magenta = the city itself */
+:root{color-scheme:dark;--bg:#07040f;--panel:#130a26;--line:#5a2a86;--ink:#f7f1ff;--soft:#c9b8e8;--red:#ff3355;--cy:#19f0ff;--ye:#f8ee1e;--mg:#ff2bd0;--cut:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:500 16.5px/1.5 "Chakra Petch",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.1;margin:0}h2{font-size:32px}h3{font-size:21px}p{margin:0}.mono{font-family:"JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+button,textarea{font:inherit;color:inherit}button,.file{cursor:pointer;border:0;min-height:44px;padding:8px 18px;font-weight:700;background:#3a1a63;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px));transition:background .15s,color .15s,transform .1s}button:hover,.file:hover{background:var(--ink);color:#07040f}button:active{transform:translate(2px,2px)}
+button.red{background:var(--red);color:#1d0009}button.cy{background:var(--cy);color:#00242a}button[aria-pressed=true]{background:var(--ye);color:#1a1800}button.red:hover,button.cy:hover,button[aria-pressed=true]:hover{background:var(--ink);color:#07040f}
+:focus-visible{outline:3px solid #fff;outline-offset:-5px}[hidden]{display:none!important}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.soft{color:var(--soft)}.band{padding:56px max(16px,3vw)}.in{max-width:1240px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;height:calc(100vh - 78px);height:calc(100svh - 78px);min-height:560px;background:#0d0420;overflow:hidden}#c{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#0000 52%,#07040fd9 100%)}
+.hud{position:absolute;z-index:2;pointer-events:none}.title{left:max(16px,3vw);top:18px;max-width:58%}
+.title h1{font:700 clamp(26px,5.2vw,68px)/.95 "Chakra Petch",sans-serif;color:var(--ye);position:relative;width:fit-content}.title p{margin-top:8px;font-weight:600;background:#07040fb3;width:fit-content;padding:2px 10px}
+#nums{right:max(16px,3vw);top:18px;display:grid;gap:7px;justify-items:end;font-weight:600}#nums span{background:#07040fcc;padding:5px 12px;clip-path:var(--cut);border-right:4px solid var(--ye)}#nums b{font-size:28px;line-height:1}#nums .a{border-color:var(--red);color:#ff8398}#nums .o{border-color:var(--mg);color:#ff9be9}
+#feed{right:max(16px,3vw);top:172px;width:320px;background:#07040fb8;clip-path:var(--cut);padding:12px 14px;font:13px/1.55 "JetBrains Mono",monospace;height:176px;overflow:hidden}#feed div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d8cdf0}#feed .k{color:#ff8398}#feed .hot{background:var(--red);color:#1d0009;font-weight:700}
+#radar{right:max(16px,3vw);bottom:22px;width:172px;height:172px}
+#cap{left:max(16px,3vw);bottom:24px;max-width:min(620px,calc(100% - 32px));background:var(--red);color:#1d0009;clip-path:var(--cut);padding:12px 22px;font-weight:700;font-size:19px;line-height:1.3}#cap.b{background:var(--cy);color:#00242a}#cap .mono{font-size:14px;display:block}#cap.in{animation:jolt .25s}@keyframes jolt{0%{transform:translateY(16px);opacity:0}}
+#info{position:absolute;z-index:3;left:max(16px,3vw);top:190px;width:min(330px,calc(100% - 32px));background:var(--ye);color:#1a1800;clip-path:var(--cut);padding:18px;display:grid;gap:8px;font-weight:600}#info button{background:#1a1800;color:var(--ye)}
+.lb{position:absolute;z-index:1;left:0;right:0;height:0;background:#000;transition:height .45s;pointer-events:none}.lb.t{top:0}.lb.d{bottom:0}
+#boot{position:absolute;inset:0;z-index:5;background:#07040f;display:grid;align-content:center;padding:max(24px,7vw);font:clamp(15px,2vw,21px)/1.8 "JetBrains Mono",monospace;color:var(--cy);pointer-events:none;animation:off .45s 2.3s forwards}#boot div{animation:show .01s backwards;width:fit-content}#boot b{color:var(--ye)}#boot i{color:var(--red);font-style:normal}@keyframes show{from{opacity:0}}@keyframes off{30%{transform:scaleY(.01);opacity:1;filter:brightness(3)}100%{transform:scale(0,.004);opacity:0;visibility:hidden}}
+#breach{position:absolute;inset:0;z-index:4;pointer-events:none;display:grid;place-items:center;background:#ff33551f;overflow:hidden}#breach b{font:700 clamp(66px,17vw,250px)/.9 "Chakra Petch",sans-serif;color:var(--red);position:relative;animation:slam 1.9s forwards}@keyframes slam{0%{transform:scale(1.5);opacity:0}14%,78%{transform:none;opacity:1}100%{opacity:0}}
+#film{position:absolute;z-index:4;right:16px;top:16px;opacity:.35}#film:hover,#film:focus{opacity:1}
+.filming #stage{position:fixed;inset:0;height:100%;z-index:50}.filming #nums,.filming #feed,.filming #radar,.filming #info{display:none}
+.deck{background:var(--panel);padding:16px max(16px,3vw);min-height:78px}.deck .in{display:flex;flex-wrap:wrap;gap:9px;align-items:center;max-width:none}#tl{flex:1 1 240px;height:46px;position:relative}#tl canvas{position:absolute;inset:0;width:100%;height:100%}#tl input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#tl:focus-within{outline:3px solid #fff}#clock{font-weight:700;color:var(--ye);min-width:78px}
+#feed:empty{display:none}@media(max-width:900px){#feed{display:none}}
+@media(max-width:640px){#stage{height:76vh}.title{max-width:62%}.title p{font-size:14px;line-height:1.3}#nums{font-size:14px}#nums b{font-size:21px}#nums span{padding:3px 9px}#radar{width:104px;height:104px;bottom:110px}#cap{font-size:16px;padding:10px 16px;bottom:16px}#info{top:150px}.deck button{padding:8px 12px}#tl{flex-basis:100%;order:9}}
+</style>
+<section id="stage"><canvas id="c" role="img" aria-label="Neon 3D city of your website under attack. The findings are listed below."></canvas><i class="lb t"></i><i class="lb d"></i>
+<div class="hud title"><h1>CyberZBin City</h1><p id="src">Sample log from a make-believe shop</p></div><div class="hud" id="nums"></div><div class="hud" id="feed" aria-hidden="true"></div><canvas class="hud" id="radar" aria-hidden="true"></canvas><div class="hud" id="cap" role="status" hidden></div><div id="info" hidden></div><div id="breach" hidden aria-hidden="true"><b>BREACH</b></div><button id="film" hidden>Exit film mode</button><div id="boot" aria-hidden="true"></div></section>
+<section class="deck"><div class="in"><button class="red" id="play">Pause</button><button id="spd">Speed 1x</button><button id="dir" aria-pressed="true">Follow attacks</button><button id="snd" aria-pressed="false">Sound</button><button id="fm">Film mode</button><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button><span class="mono" id="clock"></span><div id="tl"><canvas id="tc"></canvas><input type="range" id="sc" min="0" max="1000" value="0" aria-label="Replay position"></div></div></section>
+<style>
+.tape{height:26px;background:repeating-linear-gradient(-45deg,#07040f 0 22px,var(--ye) 22px 44px)}
+.load{background:var(--ye);color:#1a1800}.load h2{font-size:clamp(30px,4.4vw,48px)}.load .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:30px;align-items:start}.load textarea{width:100%;min-height:128px;background:#0d0a00;color:var(--ye);border:0;padding:14px;font:14px/1.5 "JetBrains Mono",monospace;clip-path:var(--cut)}.load textarea::placeholder{color:#a8a24a}.load button{background:#1a1800;color:var(--ye)}.load .file{display:inline-flex;align-items:center;background:var(--red);color:#1d0009}.load input{position:absolute;opacity:0;width:1px;height:1px}.file:focus-within{outline:3px solid #1a1800;outline-offset:-5px}
+#ps{background:#0d0a00;color:var(--ye);clip-path:var(--cut);padding:18px;font-size:13px;max-height:210px;overflow:auto;white-space:pre;margin:14px 0 0}
+.fix{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px;margin-top:24px}.fix article{background:var(--panel);clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,26px 100%,0 calc(100% - 26px));padding:24px;display:flex;flex-direction:column;gap:10px}.fix article.hot{background:var(--red);color:#1d0009}.fix .hot .soft{color:#1d0009}.fix button{margin-top:auto;align-self:flex-start;margin-left:8px}.hot button{background:#1d0009;color:#fff}.lv{align-self:flex-start;padding:2px 12px;font-weight:700;background:var(--cy);color:#00242a}.hot .lv{background:var(--ye);color:#1a1800}
+.who{background:#160a30}.who ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}.who li{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:14px;align-items:center}.who .tr{background:#07040f;padding:9px 14px;position:relative;overflow:hidden}.who .tr i{position:absolute;inset:0 auto 0 0;background:#a3123a}.who .tr span{position:relative;font-weight:600}.who li b{text-align:right;font-size:22px}.key{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:14px}
+@media(max-width:560px){.who li{grid-template-columns:1fr 50px}.who .tr{grid-column:1/-1;grid-row:2}}
+</style>
+<div class="tape"></div>
+<section class="band load"><div class="in g"><div><h2>Watch your own website</h2><p style="margin-top:10px;font-weight:600">Load the access log of a site you run. It is read here in your browser and never uploaded.</p><p style="margin-top:12px"><b>Where to find it:</b> cPanel has it under Raw Access, and the .gz file works as it is. On a server, look in <span class="mono">/var/log/nginx/access.log</span> or <span class="mono">/var/log/apache2/access.log</span>.</p></div><form id="lf"><label for="lt"><b>Paste log lines, or choose a file</b></label><textarea id="lt" spellcheck="false" placeholder='203.0.113.5 - - [27/Dec/2026:02:14:07 +0000] "GET /.env HTTP/1.1" 404 153 "-" "curl/8.5"' style="margin:8px 0 10px"></textarea><div class="row"><button>Build my city</button><label class="file">Choose a file<input type="file" id="fi"></label><button type="button" id="smp">Use the sample</button></div><p id="lm" role="status" style="font-weight:700;margin-top:10px"></p></form></div><div class="in" style="margin-top:44px"><h2>Or see this Windows laptop</h2><p style="margin-top:10px;font-weight:600;max-width:72ch">A web page cannot look inside a computer, so this short command writes a snapshot to your Desktop: which programs are online, which doors are open and failed logins from the last week. It changes no settings and sends nothing. Then choose laptop-city.txt above.</p><p style="margin:10px 0">Open PowerShell, paste, press Enter. Failed logins need PowerShell opened as administrator.</p><button type="button" id="cps">Copy the command</button><pre id="ps" class="mono" tabindex="0">$out = @()
+$names = @{}
+Get-Process | ForEach-Object { $names[[int]$_.Id] = $_.ProcessName }
+Get-NetTCPConnection -State Listen,Established -ErrorAction SilentlyContinue | ForEach-Object {
+  $kind = if (&quot;$($_.State)&quot; -eq &#x27;Listen&#x27;) { &#x27;LISTEN&#x27; } else { &#x27;CONN&#x27; }
+  $out += &#x27;CZB1|{0}|{1:s}|{2}|{3}|{4}|{5}|{6}&#x27; -f $kind, $_.CreationTime, $_.LocalAddress, $_.LocalPort, $_.RemoteAddress, $_.RemotePort, $names[[int]$_.OwningProcess]
+}
+try {
+  Get-WinEvent -FilterHashtable @{ LogName = &#x27;Security&#x27;; Id = 4625; StartTime = (Get-Date).AddDays(-7) } -MaxEvents 500 -ErrorAction Stop | ForEach-Object {
+    $ip = (([xml]$_.ToXml()).Event.EventData.Data | Where-Object { $_.Name -eq &#x27;IpAddress&#x27; }).&#x27;#text&#x27;
+    $out += &#x27;CZB1|FAIL|{0:s}|||{1}||&#x27; -f $_.TimeCreated, $ip
+  }
+} catch { }
+$file = Join-Path ([Environment]::GetFolderPath(&#x27;Desktop&#x27;)) &#x27;laptop-city.txt&#x27;
+$out | Set-Content -Path $file -Encoding UTF8
+&quot;Saved $($out.Count) lines to $file&quot;</pre></div></section>
+<div class="tape"></div>
+<section class="band"><div class="in"><h2>Fix these first</h2><p class="soft" id="fsum" style="margin-top:8px"></p><div class="fix" id="fix"></div></div></section>
+<section class="band who"><div class="in"><div class="row" style="justify-content:space-between"><h2>Who came for you</h2><button class="cy" id="cpy">Copy nginx block list</button></div><p class="soft" style="margin-top:8px">Attackers switch addresses, and one address can be shared by many innocent people. Blocking buys time. Fixing the doors is what lasts.</p><p id="cm" role="status"></p><ul id="who"></ul><h3 style="margin-top:38px">Reading the city</h3><div class="key soft"><span>Taller tower: more visits</span><span>Yellow light: normal visitor</span><span>Red beam: attack</span><span>Cyan ring: refused</span><span>Burning tower: it answered an attack, so check it</span><span>Red ghost frame: a page attackers looked for that does not exist</span></div><p class="soft" style="margin-top:22px;max-width:75ch">CyberZBin City recognises common attack patterns. It can miss clever ones and can flag harmless requests, so treat it as a first look and not a verdict. Film mode hides the panels for screen recording. Made by CyberZBin.</p></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="siege.js"></script>
+</body></html>

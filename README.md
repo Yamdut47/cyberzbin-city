@@ -4,7 +4,7 @@
 
 CyberZBin City reads a website's access log and rebuilds the site as a city at night. Every page is a tower, every visitor is a light, and every attacker is a red drone. Press play and the attacks replay like a film. Below the city, you get a plain list of what to fix first.
 
-<img width="1200" height="800" alt="image" src="https://github.com/user-attachments/assets/4c4d2b95-37eb-49b3-9ffc-d1950da08fbf" />
+<img width="1200" height="800" alt="image" src="https://github.com/user-attachments/assets/0d7d635a-7194-4f93-b00d-9fc35f227274" />
 
 
 ## What it does
@@ -13,6 +13,7 @@ CyberZBin City reads a website's access log and rebuilds the site as a city at n
 - **Recognises 8 kinds of suspicious activity:** SQL injection, script injection, path traversal, command injection, secret file hunting, admin panel hunting, password guessing and scanning
 - **Shows what to fix first:** each finding comes with a practical fix
 - **Lists the attackers:** copy their addresses as an nginx block list
+- **Goes live:** reads a growing log file every second, so new requests appear as they happen (Chrome or Edge on a computer)
 - **Laptop mode:** see which programs on your Windows laptop are online and which ports are open
 - **Film mode:** hide the panels for a clean screen recording
 
@@ -38,6 +39,16 @@ Choose a file under **Watch your own website**. Nginx and Apache logs in the com
 2. Run it. It saves `laptop-city.txt` to your Desktop and changes no settings.
 3. Choose that file on the page.
 
+### Go live
+
+Press **Go live** and choose a log that is still being written.
+
+- **XAMPP or a local server:** choose its `access.log`
+- **A server you reach by SSH:** the page has a command that copies new lines to `live.log` on your Desktop
+- **Your Windows laptop:** the page has a PowerShell command that refreshes `laptop-live.txt` every 2 seconds
+
+Close that window or press Ctrl+C to stop.
+
 ## Reading the city
 
 | You see | It means |
@@ -55,7 +66,7 @@ Your log is read inside your browser and is never uploaded. Logs contain IP addr
 
 ## Limits
 
-- It replays a log. It is not live monitoring, a firewall or an antivirus.
+- It shows attacks, it does not block them. It is not a firewall or an antivirus, and live mode only works while the page is open.
 - It looks for common patterns, so it can miss clever attacks and flag harmless requests.
 - A burning tower means "check this", not "you were hacked".
 - Only load logs from systems you run or have permission to review.
